@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getActiveGame } from "@/lib/game/api-helpers";
 import { generateSchedule as genSchedule, playerDevelopment } from "@/lib/game/engine";
+import { transformPlayerName } from "@/lib/nba/name-transformer";
 
 // POST /api/game/advance-season — advance to next season
 // - applies player development (rating changes based on age)
@@ -114,9 +115,10 @@ export async function POST() {
       const positions = ["PG", "SG", "SF", "PF", "C"];
       const pos = positions[Math.floor(r() * positions.length)];
       const name = `${firstNames[Math.floor(r() * firstNames.length)]} ${lastNames[Math.floor(r() * lastNames.length)]}`;
+      const safeName = transformPlayerName(name);
       await db.player.create({
         data: {
-          name,
+          name: safeName,
           position: pos,
           age,
           height: "6-6",

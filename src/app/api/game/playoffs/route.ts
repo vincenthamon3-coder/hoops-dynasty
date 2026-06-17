@@ -11,7 +11,7 @@ function seriesName(round: number): string {
     case 1: return "First Round";
     case 2: return "Conference Semifinals";
     case 3: return "Conference Finals";
-    case 4: return "NBA Finals";
+    case 4: return "Championship Finals";
     default: return `Round ${round}`;
   }
 }
@@ -237,7 +237,7 @@ export async function POST() {
       seed += 100;
     }
 
-    // Round 4: NBA Finals (East vs West winner, higher seed by record)
+    // Round 4: Championship Finals (East vs West winner, higher seed by record)
     const finalsTeams = r3Winners.sort(sortByRecord);
     const finalsResult = await simulateSeries(
       game.id,

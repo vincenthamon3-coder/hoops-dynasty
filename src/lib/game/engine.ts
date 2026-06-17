@@ -301,11 +301,14 @@ export function generateDraftClass(seed: number, count = 60): DraftProspect[] {
 
     const first = FIRST_NAMES[Math.floor(rand() * FIRST_NAMES.length)];
     const last = LAST_NAMES[Math.floor(rand() * LAST_NAMES.length)];
+    // Prospects use generic fictional names already (FIRST_NAMES/LAST_NAMES are invented)
+    // So no need to transform — keep them as-is for variety
+    const fullName = `${first} ${last}`;
     const college = UNIVERSITIES[Math.floor(rand() * UNIVERSITIES.length)];
     const age = 19 + Math.floor(rand() * 3);
 
     prospects.push({
-      name: `${first} ${last}`,
+      name: fullName,
       position: pos,
       age,
       height: pickHeight(pos, rand),

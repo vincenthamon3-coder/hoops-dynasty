@@ -89,7 +89,7 @@ export function DynastyApp() {
         if (data.userWon) {
           toast.success(`🏆 CHAMPIONSHIP! ${data.champion.teamCity} ${data.champion.teamName} win it all!`);
         } else {
-          toast.info(`🏆 ${data.champion.teamCity} ${data.champion.teamName} are NBA Champions!`);
+          toast.info(`🏆 ${data.champion.teamCity} ${data.champion.teamName} are Champions!`);
         }
         fetchState();
         setTab("overview");

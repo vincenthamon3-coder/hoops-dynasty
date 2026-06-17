@@ -93,8 +93,8 @@ export function TeamSelection({ onCreated }: { onCreated: () => void }) {
               🏀
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight">NBA Dynasty Manager</h1>
-              <p className="text-xs text-zinc-400">Powered by 2K-style ratings · 30 teams · 390+ players</p>
+              <h1 className="text-xl font-bold tracking-tight">Hoops Dynasty Manager</h1>
+              <p className="text-xs text-zinc-400">Realistic player ratings · 30 teams · 390+ players</p>
             </div>
           </div>
           <div className="hidden md:flex items-center gap-2 text-xs text-zinc-400">
@@ -108,7 +108,7 @@ export function TeamSelection({ onCreated }: { onCreated: () => void }) {
         <div className="mb-6">
           <h2 className="text-2xl font-bold mb-1">Choose your franchise</h2>
           <p className="text-sm text-zinc-400">
-            Pick any of the 30 NBA teams. Each comes with a realistic 2K-inspired roster, salary structure, and contract years.
+            Pick any of the 30 franchises. Each comes with a realistic-inspired roster, salary structure, and contract years.
           </p>
         </div>
 

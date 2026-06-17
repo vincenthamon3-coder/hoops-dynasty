@@ -1,0 +1,43 @@
+{
+  "name": "Hoops Dynasty Manager",
+  "short_name": "Hoops Dynasty",
+  "description": "Build a multi-season basketball dynasty. Manage trades, draft, free agency, and playoffs across 30 teams with realistic player ratings.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "primary_color": "#f97316",
+  "categories": ["sports", "games", "simulation"],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Overview",
+      "url": "/?tab=overview",
+      "description": "Team dashboard"
+    },
+    {
+      "name": "Roster",
+      "url": "/?tab=roster",
+      "description": "View your roster"
+    },
+    {
+      "name": "Draft",
+      "url": "/?tab=draft",
+      "description": "Make your draft pick"
+    }
+  ]
+}

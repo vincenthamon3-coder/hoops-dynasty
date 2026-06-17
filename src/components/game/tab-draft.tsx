@@ -103,7 +103,7 @@ export function DraftTab({ state, onUpdated }: DraftTabProps) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-amber-400" /> NBA Draft {state.game.seasonYear + 1}
+            <Sparkles className="h-4 w-4 text-amber-400" /> Draft {state.game.seasonYear + 1}
           </CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
             Your pick: <span className="font-bold text-foreground">#{userPick}</span> (Round 1) · {madePlayoffs ? "Made playoffs" : "Lottery team"}

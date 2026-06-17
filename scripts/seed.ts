@@ -1,11 +1,14 @@
-// Seed script: populates the database with NBA teams and players
+// Seed script: populates the database with renamed teams and players
+// (team nicknames and player names are modified to avoid NBA/2K trademark issues)
 // Usage: bun run scripts/seed.ts
 import { db } from "../src/lib/db";
 import { TEAMS } from "../src/lib/nba/teams";
 import { ROSTERS } from "../src/lib/nba/players";
+import { transformPlayerName } from "../src/lib/nba/name-transformer";
 
 async function main() {
-  console.log("Seeding database with NBA teams and players...");
+  console.log("Seeding database with renamed teams and players...");
+  console.log("(trademark-safe: NBA nicknames and player names have been modified)\n");
 
   // Wipe existing
   console.log("Cleaning existing data...");
@@ -14,6 +17,9 @@ async function main() {
   await db.draftPick.deleteMany();
   await db.champion.deleteMany();
   await db.playerSeason.deleteMany();
+  await db.playerGameStat.deleteMany();
+  await db.award.deleteMany();
+  await db.powerRanking.deleteMany();
   await db.gameMatch.deleteMany();
   await db.seasonStanding.deleteMany();
   await db.game.deleteMany();
@@ -26,7 +32,7 @@ async function main() {
       data: {
         nbaId: teamMeta.nbaId,
         city: teamMeta.city,
-        name: teamMeta.name,
+        name: teamMeta.name, // already renamed (e.g. "Shamrocks" instead of "Celtics")
         abbr: teamMeta.abbr,
         conference: teamMeta.conference,
         division: teamMeta.division,
@@ -43,10 +49,11 @@ async function main() {
     }
 
     for (const p of roster.players) {
+      const safeName = transformPlayerName(p.name);
       await db.player.create({
         data: {
           teamId: team.id,
-          name: p.name,
+          name: safeName,
           position: p.pos,
           age: p.age,
           height: p.height,
@@ -83,6 +90,7 @@ async function main() {
   const teamCount = await db.team.count();
   const playerCount = await db.player.count();
   console.log(`\n✅ Seeding complete! ${teamCount} teams, ${playerCount} players.`);
+  console.log(`   All team nicknames and player names have been modified to avoid trademark issues.`);
 }
 
 main()

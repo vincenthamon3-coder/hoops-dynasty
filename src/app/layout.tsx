@@ -14,18 +14,27 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NBA Dynasty Manager — Build Your Franchise",
-  description: "Manage an NBA dynasty across multiple seasons. Real 2K-style player ratings, trades, draft, free agency, and playoffs. Built on Next.js + Prisma.",
-  keywords: ["NBA", "dynasty", "manager", "2K", "basketball", "simulation", "Next.js"],
-  authors: [{ name: "NBA Dynasty Manager" }],
+  title: "Hoops Dynasty Manager — Build Your Franchise",
+  description: "Manage a basketball dynasty across multiple seasons. Real-style player ratings, trades, draft, free agency, and playoffs. 30 teams, 390+ players.",
+  keywords: ["basketball", "dynasty", "manager", "simulation", "Next.js", "sports"],
+  authors: [{ name: "Hoops Dynasty Manager" }],
+  manifest: "/manifest.json",
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: "/favicon.png",
+    apple: "/icon-192.png",
+    shortcut: "/favicon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Hoops Dynasty",
   },
   openGraph: {
-    title: "NBA Dynasty Manager",
-    description: "Build a multi-season NBA dynasty with 2K-style ratings.",
-    siteName: "NBA Dynasty Manager",
+    title: "Hoops Dynasty Manager",
+    description: "Build a multi-season basketball dynasty with realistic player ratings.",
+    siteName: "Hoops Dynasty Manager",
     type: "website",
+    images: ["/icon-512.png"],
   },
 };
 
