@@ -1,0 +1,215 @@
+// NBA Dynasty Manager - Prisma Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// A saved dynasty game
+model Game {
+  id              String   @id @default(cuid())
+  name            String
+  seasonYear      Int      @default(2025)
+  currentWeek     Int      @default(1)
+  gamesPlayed     Int      @default(0)
+  teamId          String
+  team            Team     @relation(fields: [teamId], references: [id])
+  selectedAt      DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  standings       SeasonStanding[]
+  schedule        GameMatch[]
+  playerSeasons   PlayerSeason[]
+  champions       Champion[]
+  draftPicks      DraftPick[]
+  trades          Trade[]
+}
+
+// Holds the "current game" pointer so the app knows which game is active
+model ActiveGame {
+  id              String   @id @default("default")
+  gameId          String?
+}
+
+model Team {
+  id            String   @id @default(cuid())
+  nbaId         Int      @unique
+  city          String
+  name          String
+  abbr          String
+  conference    String   // "East" | "West"
+  division      String
+  primaryColor  String
+  accentColor   String
+  logo          String   // emoji or color initials
+
+  players       Player[]
+  homeGames     GameMatch[] @relation("HomeTeam")
+  awayGames     GameMatch[] @relation("AwayTeam")
+  standings     SeasonStanding[]
+  games         Game[]
+  champions     Champion[]
+  tradesInit    Trade[]     @relation("TeamInit")
+  tradesRecv    Trade[]     @relation("TeamRecv")
+}
+
+model Player {
+  id              String   @id @default(cuid())
+  teamId          String?
+  team            Team?    @relation(fields: [teamId], references: [id])
+  name            String
+  position        String   // PG, SG, SF, PF, C
+  age             Int
+  height          String   // e.g. "6-3"
+  jersey          Int      @default(0)
+  // 2K-style ratings
+  overall         Int      // 0-99
+  insideScoring   Int
+  outsideScoring  Int
+  athleticism     Int
+  playmaking      Int
+  defending       Int
+  rebounding      Int
+  // Contract
+  salary          Int      // in millions per year
+  yearsLeft       Int      // years remaining on contract
+  // Status
+  isFreeAgent     Boolean  @default(false)
+  isStarter       Boolean  @default(false)
+  isUser          Boolean  @default(false) // mark user-controlled players
+
+  // Career history
+  seasonStats     PlayerSeason[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// Per-season stats for a player
+model PlayerSeason {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  playerId     String
+  player       Player   @relation(fields: [playerId], references: [id])
+  teamId       String
+  seasonYear   Int
+  // Box score totals (per season aggregate)
+  games        Int      @default(0)
+  points       Float    @default(0)
+  rebounds     Float    @default(0)
+  assists      Float    @default(0)
+  steals       Float    @default(0)
+  blocks       Float    @default(0)
+  turnovers    Float    @default(0)
+  fgMade       Float    @default(0)
+  fgAttempted  Float    @default(0)
+  tpMade       Float    @default(0)
+  tpAttempted  Float    @default(0)
+  // End of season rating change
+  ratingDelta  Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@unique([gameId, playerId, seasonYear])
+}
+
+// A scheduled or completed game
+model GameMatch {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  seasonYear   Int
+  week         Int
+  homeTeamId   String
+  homeTeam     Team     @relation("HomeTeam", fields: [homeTeamId], references: [id])
+  awayTeamId   String
+  awayTeam     Team     @relation("AwayTeam", fields: [awayTeamId], references: [id])
+  homeScore    Int      @default(0)
+  awayScore    Int      @default(0)
+  played       Boolean  @default(false)
+  playedAt     DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([gameId, seasonYear, week, played])
+}
+
+// Standings row for one team in one season
+model SeasonStanding {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  teamId       String
+  team         Team     @relation(fields: [teamId], references: [id])
+  seasonYear   Int
+  wins         Int      @default(0)
+  losses       Int      @default(0)
+  pointsFor    Int      @default(0)  // total points scored
+  pointsAgainst Int     @default(0)  // total points allowed
+  streak       Int      @default(0)  // positive = winning streak, negative = losing streak
+  playoffsSeed Int      @default(0)
+
+  @@unique([gameId, teamId, seasonYear])
+}
+
+model Champion {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  seasonYear   Int
+  teamId       String
+  team         Team     @relation(fields: [teamId], references: [id])
+  finalistId   String?  // runner-up team id
+  createdAt    DateTime @default(now())
+
+  @@unique([gameId, seasonYear])
+}
+
+model DraftPick {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  seasonYear   Int
+  round        Int      // 1 or 2
+  pickNumber   Int      // 1-30
+  teamId       String   // original owner
+  // After draft: which prospect was picked
+  playerId     String?  // created player id
+  playerName   String?  // snapshot of name
+  playerOvr    Int?     // snapshot of ovr at draft time
+  // Was the pick traded away? (kept teamId = original owner for simplicity)
+  createdAt    DateTime @default(now())
+
+  @@unique([gameId, seasonYear, round, pickNumber])
+}
+
+model Trade {
+  id            String   @id @default(cuid())
+  gameId        String
+  game          Game     @relation(fields: [gameId], references: [id])
+  seasonYear    Int
+  initiatorId   String
+  initiator     Team     @relation("TeamInit", fields: [initiatorId], references: [id])
+  receiverId    String
+  receiver      Team     @relation("TeamRecv", fields: [receiverId], references: [id])
+  // JSON snapshot of players/picks exchanged
+  initiatorGets String   // JSON: array of player ids or pick descriptors
+  receiverGets  String   // JSON: array of player ids or pick descriptors
+  approved      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+}
+
+model FreeAgentOffer {
+  id           String   @id @default(cuid())
+  gameId       String?
+  seasonYear   Int
+  playerId     String
+  teamId       String
+  years        Int
+  salaryPerYear Int
+  accepted     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+}
