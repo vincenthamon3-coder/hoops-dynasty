@@ -200,6 +200,12 @@ export async function simulateAndPersistMatch(
   awayPlayers: Player[],
   seed: number
 ) {
+  // Build a map of name -> player id so we can persist PlayerGameStat
+  const homeNameToId = new Map(homePlayers.map((p) => [p.name, p.id]));
+  const awayNameToId = new Map(awayPlayers.map((p) => [p.name, p.id]));
+  const homeStarterSet = new Set(homePlayers.filter((p) => p.isStarter).map((p) => p.name));
+  const awayStarterSet = new Set(awayPlayers.filter((p) => p.isStarter).map((p) => p.name));
+
   const homeInput = {
     id: homeTeam.id,
     abbr: homeTeam.abbr,
@@ -248,6 +254,106 @@ export async function simulateAndPersistMatch(
       playedAt: new Date(),
     },
   });
+
+  // Persist PlayerGameStat rows (box score)
+  const statRows: Array<{
+    matchId: string;
+    playerId: string;
+    teamId: string;
+    isStarter: boolean;
+    points: number;
+    rebounds: number;
+    assists: number;
+    steals: number;
+    blocks: number;
+    minutes: number;
+    fgMade: number;
+    fgAttempted: number;
+    tpMade: number;
+    tpAttempted: number;
+    turnovers: number;
+  }> = [];
+
+  for (const ps of result.home.playerStats) {
+    const pid = homeNameToId.get(ps.name);
+    if (!pid) continue;
+    const fga = Math.max(1, Math.round(ps.points / 2.3) + Math.floor(Math.random() * 3));
+    const fgm = Math.min(fga, Math.round(ps.points / 2.3));
+    const tpa = Math.max(0, Math.floor(fga * 0.4));
+    const tpm = Math.min(tpa, Math.floor(fgm * 0.45));
+    statRows.push({
+      matchId,
+      playerId: pid,
+      teamId: homeTeam.id,
+      isStarter: homeStarterSet.has(ps.name),
+      points: ps.points,
+      rebounds: ps.rebounds,
+      assists: ps.assists,
+      steals: ps.steals,
+      blocks: ps.blocks,
+      minutes: 24 + Math.floor(Math.random() * 12),
+      fgMade: fgm,
+      fgAttempted: fga,
+      tpMade: tpm,
+      tpAttempted: tpa,
+      turnovers: Math.max(0, Math.floor(Math.random() * 4)),
+    });
+  }
+  for (const ps of result.away.playerStats) {
+    const pid = awayNameToId.get(ps.name);
+    if (!pid) continue;
+    const fga = Math.max(1, Math.round(ps.points / 2.3) + Math.floor(Math.random() * 3));
+    const fgm = Math.min(fga, Math.round(ps.points / 2.3));
+    const tpa = Math.max(0, Math.floor(fga * 0.4));
+    const tpm = Math.min(tpa, Math.floor(fgm * 0.45));
+    statRows.push({
+      matchId,
+      playerId: pid,
+      teamId: awayTeam.id,
+      isStarter: awayStarterSet.has(ps.name),
+      points: ps.points,
+      rebounds: ps.rebounds,
+      assists: ps.assists,
+      steals: ps.steals,
+      blocks: ps.blocks,
+      minutes: 24 + Math.floor(Math.random() * 12),
+      fgMade: fgm,
+      fgAttempted: fga,
+      tpMade: tpm,
+      tpAttempted: tpa,
+      turnovers: Math.max(0, Math.floor(Math.random() * 4)),
+    });
+  }
+
+  if (statRows.length > 0) {
+    try {
+      await db.playerGameStat.createMany({
+        data: statRows.map((r) => ({
+          gameId,
+          matchId: r.matchId,
+          playerId: r.playerId,
+          teamId: r.teamId,
+          seasonYear,
+          week,
+          isStarter: r.isStarter,
+          minutes: r.minutes,
+          points: r.points,
+          rebounds: r.rebounds,
+          assists: r.assists,
+          steals: r.steals,
+          blocks: r.blocks,
+          turnovers: r.turnovers,
+          fgMade: r.fgMade,
+          fgAttempted: r.fgAttempted,
+          tpMade: r.tpMade,
+          tpAttempted: r.tpAttempted,
+        })),
+      });
+    } catch (e) {
+      // Ignore duplicate key errors (in case of re-simulation)
+      console.warn("playerGameStat createMany failed (likely duplicates):", e instanceof Error ? e.message : e);
+    }
+  }
 
   // Update standings
   const homeWon = result.home.score > result.away.score;

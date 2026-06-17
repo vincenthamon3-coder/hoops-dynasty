@@ -261,6 +261,69 @@ export async function POST() {
       },
     });
 
+    // Compute end-of-season awards (MVP, DPOY, ROY, etc.) if not done yet
+    try {
+      const { computeAwards } = await import("@/app/api/game/awards/route");
+      await computeAwards(game.id, game.seasonYear);
+    } catch (e) {
+      console.warn("Failed to compute awards:", e);
+    }
+
+    // Compute Finals MVP: best player from the champion team across the Finals series
+    try {
+      const finalsWeekStart = 140;
+      const finalsStats = await db.playerGameStat.findMany({
+        where: {
+          gameId: game.id,
+          seasonYear: game.seasonYear,
+          week: { gte: finalsWeekStart },
+          teamId: championId,
+        },
+        include: { player: { include: { team: true } } },
+      });
+      if (finalsStats.length > 0) {
+        const byPlayer = new Map<string, { player: any; points: number; rebounds: number; assists: number; games: number }>();
+        for (const s of finalsStats) {
+          if (!byPlayer.has(s.playerId)) {
+            byPlayer.set(s.playerId, { player: s.player, points: 0, rebounds: 0, assists: 0, games: 0 });
+          }
+          const p = byPlayer.get(s.playerId)!;
+          p.points += s.points;
+          p.rebounds += s.rebounds;
+          p.assists += s.assists;
+          p.games += 1;
+        }
+        const fmvp = Array.from(byPlayer.values()).sort((a, b) => (b.points / b.games) - (a.points / a.games))[0];
+        if (fmvp) {
+          await db.award.create({
+            data: {
+              gameId: game.id,
+              seasonYear: game.seasonYear,
+              type: "FMVP",
+              playerId: fmvp.player.id,
+              teamId: championId,
+              playerName: fmvp.player.name,
+              teamAbbr: champTeam.abbr,
+              playerOvr: fmvp.player.overall,
+              ppg: Math.round((fmvp.points / fmvp.games) * 10) / 10,
+              rpg: Math.round((fmvp.rebounds / fmvp.games) * 10) / 10,
+              apg: Math.round((fmvp.assists / fmvp.games) * 10) / 10,
+            },
+          });
+        }
+      }
+    } catch (e) {
+      console.warn("Failed to compute FMVP:", e);
+    }
+
+    // Compute final power rankings of the season
+    try {
+      const { computePowerRankings } = await import("@/app/api/game/power-rankings/route");
+      await computePowerRankings(game.id, game.seasonYear, 26);
+    } catch (e) {
+      console.warn("Failed to compute power rankings:", e);
+    }
+
     // Check if user team won
     const userWon = championId === game.teamId;
 

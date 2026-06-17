@@ -14,9 +14,10 @@ interface OverviewProps {
   onSimSeason: () => void;
   onPlayoffs: () => void;
   busy: boolean;
+  onViewMatch?: (matchId: string) => void;
 }
 
-export function Overview({ state, onSimWeek, onSimMonth, onSimSeason, onPlayoffs, busy }: OverviewProps) {
+export function Overview({ state, onSimWeek, onSimMonth, onSimSeason, onPlayoffs, busy, onViewMatch }: OverviewProps) {
   const { userTeam, game, standings, schedule, champions, phase } = state;
 
   const recent = schedule.filter((s) => s.played).slice(-5).reverse();
@@ -151,7 +152,14 @@ export function Overview({ state, onSimWeek, onSimMonth, onSimSeason, onPlayoffs
               const oppColor = isHome ? g.awayColor : g.homeColor;
               const won = userScore > oppScore;
               return (
-                <div key={g.id} className="flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-muted/50">
+                <div
+                  key={g.id}
+                  className={cn(
+                    "flex items-center justify-between gap-2 p-2 rounded-lg",
+                    onViewMatch ? "cursor-pointer hover:bg-muted/80" : "hover:bg-muted/50"
+                  )}
+                  onClick={() => onViewMatch?.(g.id)}
+                >
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
                     <span className="font-mono">W{g.week}</span>
                     <span className={isHome ? "text-emerald-500 font-bold" : "text-sky-500 font-bold"}>
@@ -167,6 +175,9 @@ export function Overview({ state, onSimWeek, onSimMonth, onSimSeason, onPlayoffs
                     <span className={cn("text-xs font-bold uppercase px-1.5 py-0.5 rounded", won ? "bg-emerald-500/15 text-emerald-400" : "bg-rose-500/15 text-rose-400")}>
                       {won ? "W" : "L"}
                     </span>
+                    {onViewMatch && (
+                      <span className="text-[10px] text-muted-foreground/60 hover:text-muted-foreground">→</span>
+                    )}
                   </div>
                 </div>
               );

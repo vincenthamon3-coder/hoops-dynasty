@@ -4,7 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { GameStateDTO } from "@/lib/game/api-helpers";
 import { cn } from "@/lib/utils";
 
-export function ScheduleTab({ state }: { state: GameStateDTO }) {
+interface ScheduleTabProps {
+  state: GameStateDTO;
+  onViewMatch?: (matchId: string) => void;
+}
+
+export function ScheduleTab({ state, onViewMatch }: ScheduleTabProps) {
   const { schedule, userTeam } = state;
 
   // Group by week
@@ -31,7 +36,10 @@ export function ScheduleTab({ state }: { state: GameStateDTO }) {
             // Should only be one game per week for user team, but allow multiple
             const games = byWeek.get(week)!;
             return (
-              <div key={week} className="flex items-center gap-3 px-4 py-2 text-sm">
+              <div key={week} className={cn(
+                "flex items-center gap-3 px-4 py-2 text-sm",
+                onViewMatch && "cursor-pointer hover:bg-muted/40"
+              )} onClick={() => onViewMatch?.(games[0].id)}>
                 <div className="w-12 text-xs text-muted-foreground font-mono">W{week}</div>
                 {games.map((g) => {
                   const isHome = g.homeAbbr === userTeam.abbr;

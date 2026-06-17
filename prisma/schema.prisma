@@ -28,6 +28,9 @@ model Game {
   champions       Champion[]
   draftPicks      DraftPick[]
   trades          Trade[]
+  playerGameStats PlayerGameStat[]
+  awards          Award[]
+  powerRankings   PowerRanking[]
 }
 
 // Holds the "current game" pointer so the app knows which game is active
@@ -56,6 +59,7 @@ model Team {
   champions     Champion[]
   tradesInit    Trade[]     @relation("TeamInit")
   tradesRecv    Trade[]     @relation("TeamRecv")
+  powerRankings PowerRanking[]
 }
 
 model Player {
@@ -85,6 +89,8 @@ model Player {
 
   // Career history
   seasonStats     PlayerSeason[]
+  gameStats       PlayerGameStat[]
+  awards          Award[]
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -212,4 +218,76 @@ model FreeAgentOffer {
   salaryPerYear Int
   accepted     Boolean  @default(false)
   createdAt    DateTime @default(now())
+}
+
+// Per-game player stats (box score entry)
+model PlayerGameStat {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  matchId      String   // GameMatch id
+  playerId     String
+  player       Player   @relation(fields: [playerId], references: [id])
+  teamId       String
+  seasonYear   Int
+  week         Int
+  isStarter    Boolean  @default(false)
+  minutes      Int      @default(0)
+  points       Int      @default(0)
+  rebounds     Int      @default(0)
+  assists      Int      @default(0)
+  steals       Int      @default(0)
+  blocks       Int      @default(0)
+  turnovers    Int      @default(0)
+  fgMade       Int      @default(0)
+  fgAttempted  Int      @default(0)
+  tpMade       Int      @default(0)
+  tpAttempted  Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@unique([matchId, playerId])
+  @@index([gameId, seasonYear, playerId])
+}
+
+// End-of-season awards
+model Award {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  seasonYear   Int
+  type         String   // MVP, FMVP, DPOY, ROY, SIXTH_MAN, SCORING_LEADER, ASSIST_LEADER, REBOUND_LEADER, MIP
+  playerId     String
+  player       Player   @relation(fields: [playerId], references: [id])
+  teamId       String?
+  // Snapshot for history
+  playerName   String
+  teamAbbr     String?
+  playerOvr    Int
+  // Context stats
+  ppg          Float    @default(0)
+  rpg          Float    @default(0)
+  apg          Float    @default(0)
+  createdAt    DateTime @default(now())
+
+  @@unique([gameId, seasonYear, type])
+}
+
+// Weekly power ranking entry (1-30)
+model PowerRanking {
+  id           String   @id @default(cuid())
+  gameId       String
+  game         Game     @relation(fields: [gameId], references: [id])
+  seasonYear   Int
+  week         Int
+  teamId       String
+  team         Team     @relation(fields: [teamId], references: [id])
+  rank         Int      // 1-30
+  // Power score components
+  winPct       Float    @default(0)
+  teamStrength Float    @default(0)
+  recentForm   Float    @default(0) // last 10 games win%
+  score        Float    @default(0) // composite
+  createdAt    DateTime @default(now())
+
+  @@unique([gameId, seasonYear, week, teamId])
 }

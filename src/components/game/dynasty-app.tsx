@@ -10,6 +10,10 @@ import { ScheduleTab } from "./tab-schedule";
 import { TradeTab } from "./tab-trade";
 import { FreeAgentTab } from "./tab-free-agents";
 import { DraftTab } from "./tab-draft";
+import { LeadersTab } from "./tab-leaders";
+import { AwardsTab } from "./tab-awards";
+import { PowerRankingsTab } from "./tab-power-rankings";
+import { BoxScoreModal } from "./box-score-modal";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -24,13 +28,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Loader2, Calendar, Users, Trophy, ArrowLeftRight, Sparkles, GraduationCap, LayoutDashboard } from "lucide-react";
+import { Loader2, Calendar, Users, Trophy, ArrowLeftRight, Sparkles, GraduationCap, LayoutDashboard, TrendingUp, Award, BarChart3 } from "lucide-react";
 
 export function DynastyApp() {
   const { state, loading, fetchState } = useGame();
   const [tab, setTab] = useState("overview");
   const [busy, setBusy] = useState(false);
   const [releaseTarget, setReleaseTarget] = useState<PlayerDTO | null>(null);
+  const [boxScoreMatchId, setBoxScoreMatchId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchState();
@@ -211,6 +216,9 @@ export function DynastyApp() {
             <TabsTrigger value="roster" className="gap-1.5"><Users className="h-3.5 w-3.5" />Roster</TabsTrigger>
             <TabsTrigger value="standings" className="gap-1.5"><Trophy className="h-3.5 w-3.5" />Standings</TabsTrigger>
             <TabsTrigger value="schedule" className="gap-1.5"><Calendar className="h-3.5 w-3.5" />Schedule</TabsTrigger>
+            <TabsTrigger value="leaders" className="gap-1.5"><TrendingUp className="h-3.5 w-3.5" />Leaders</TabsTrigger>
+            <TabsTrigger value="power-rankings" className="gap-1.5"><BarChart3 className="h-3.5 w-3.5" />Power</TabsTrigger>
+            <TabsTrigger value="awards" className="gap-1.5"><Award className="h-3.5 w-3.5" />Awards</TabsTrigger>
             <TabsTrigger value="trade" className="gap-1.5"><ArrowLeftRight className="h-3.5 w-3.5" />Trade</TabsTrigger>
             <TabsTrigger value="free-agents" className="gap-1.5"><Sparkles className="h-3.5 w-3.5" />Free Agents</TabsTrigger>
             <TabsTrigger value="draft" className="gap-1.5"><GraduationCap className="h-3.5 w-3.5" />Draft</TabsTrigger>
@@ -224,6 +232,7 @@ export function DynastyApp() {
               onSimSeason={() => handleSimulate("season")}
               onPlayoffs={handlePlayoffs}
               busy={busy}
+              onViewMatch={(matchId) => setBoxScoreMatchId(matchId)}
             />
           </TabsContent>
 
@@ -236,7 +245,19 @@ export function DynastyApp() {
           </TabsContent>
 
           <TabsContent value="schedule" className="mt-4">
-            <ScheduleTab state={state} />
+            <ScheduleTab state={state} onViewMatch={(matchId) => setBoxScoreMatchId(matchId)} />
+          </TabsContent>
+
+          <TabsContent value="leaders" className="mt-4">
+            <LeadersTab state={state} />
+          </TabsContent>
+
+          <TabsContent value="power-rankings" className="mt-4">
+            <PowerRankingsTab state={state} />
+          </TabsContent>
+
+          <TabsContent value="awards" className="mt-4">
+            <AwardsTab state={state} />
           </TabsContent>
 
           <TabsContent value="trade" className="mt-4">
@@ -252,6 +273,13 @@ export function DynastyApp() {
           </TabsContent>
         </Tabs>
       </main>
+
+      {/* Box score modal */}
+      <BoxScoreModal
+        matchId={boxScoreMatchId}
+        open={!!boxScoreMatchId}
+        onClose={() => setBoxScoreMatchId(null)}
+      />
 
       {/* Release confirm dialog */}
       <AlertDialog open={!!releaseTarget} onOpenChange={(o) => !o && setReleaseTarget(null)}>
